@@ -2,7 +2,7 @@ import { useTime } from '../contexts/TimeContext';
 import { useTheme } from '../contexts/ThemeContext';
 
 export function ContentArea() {
-  const { isPartyTime, message, remainingTime, nextPartyTimeStr } = useTime();
+  const { isPartyTime, message, remainingTime, nextPartyTimeStr, nextPartyDayStr } = useTime();
   const { theme } = useTheme();
 
   return (
@@ -25,7 +25,7 @@ export function ContentArea() {
       ) : (
         <div id="waiting-content">
           <p id="waiting-text">
-            Speel Karretje the game!!!!! terwijl je wacht tot het vrijdag {nextPartyTimeStr} is!
+            Speel Karretje the game!!!!! terwijl je wacht tot het {nextPartyDayStr} {nextPartyTimeStr} is!
           </p>
           <a href="./karretje-the-game.html" className="game-link">
             <img src="assets/kar.png" alt="Karretje" />

@@ -45,7 +45,7 @@ Then visit `http://localhost:6969`
 
 ### ⏰ Time Overrides
 
-Party time defaults to Friday 16:00. To change the time for a specific date (e.g. Carnaval), edit `src/config.json`:
+Party time defaults to Friday 16:00, and also applies on the last working day (Mon-Thu) before a Dutch national holiday (see `src/utils/holidays.js`). To change the time for a specific date (e.g. Carnaval), edit `src/config.json`:
 
 ```json
 {

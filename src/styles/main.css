@@ -669,3 +669,20 @@ video {
         margin-bottom: 4px;
     }
 }
+/* Switches the 3D model between karretje and fish */
+.model-toggle-btn {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.model-toggle-btn:hover {
+    background: rgba(0, 0, 0, 0.8);
+}

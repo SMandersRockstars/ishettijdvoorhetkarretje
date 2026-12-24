@@ -20,7 +20,7 @@ npm run build   # outputs to dist/
 docker compose up --build
 ```
 
-There is **no lint or typecheck** configured. There **are** unit tests for the tractor-pull physics: `npm test` (Node's built-in runner, `tests/*.test.js`, zero extra dependencies). CI only validates `src/config.json` schema and builds the Docker image.
+There is **no lint or typecheck** configured. There **are** unit tests for the tractor-pull physics and party time: `npm test` (Node's built-in runner, `tests/*.test.js`, zero extra dependencies). CI only validates `src/config.json` schema and builds the Docker image.
 
 ## Architecture
 
@@ -34,7 +34,7 @@ There is **no lint or typecheck** configured. There **are** unit tests for the t
 ### Key frontend contexts
 
 - `src/contexts/ThemeContext.jsx` — theme switching (including seasonal: wintersport, christmas)
-- `src/contexts/TimeContext.jsx` — party time logic, reads `src/config.json`
+- `src/contexts/TimeContext.jsx` — party time logic, reads `src/config.json`. Party days are Fridays plus the Mon–Thu day before a Dutch national holiday (`utils/timeUtils.js`, `utils/holidays.js`)
 - `src/contexts/CartLocationContext.jsx` — polls `/api/location`, drives CartMap
 
 ### Minigames

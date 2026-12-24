@@ -1,5 +1,7 @@
 // Pure time utility functions — take config as a parameter so they remain testable
 
+import { getHoliday } from './holidays.js';
+
 export function isFriday(date = new Date()) {
   return date.getDay() === 5;
 }
@@ -13,45 +15,48 @@ export function getPartyTime(date, config) {
   return { ...config.defaultPartyTime };
 }
 
-export function checkIsPartyTime(config, testMode = false) {
+/**
+ * Karretje days: every Friday, plus the last working day before a national holiday.
+ * The Mon-Thu limit keeps weekends out (e.g. the Sunday before Tweede Paasdag).
+ */
+export function isPartyDay(date) {
+  if (isFriday(date)) return true;
+  const day = date.getDay();
+  if (day < 1 || day > 4 || getHoliday(date)) return false;
+  const tomorrow = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+  return getHoliday(tomorrow) !== null;
+}
+
+// The moment the party starts on the given day
+function partyStart(date, config) {
+  const { hour, minute } = getPartyTime(date, config);
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour, minute);
+}
+
+export function checkIsPartyTime(config, testMode = false, now = new Date()) {
   if (testMode) return true;
-
-  const now = new Date();
-  const day = now.getDay();
-  const hour = now.getHours();
-  const minute = now.getMinutes();
-
-  const { hour: partyHour, minute: partyMinute } = getPartyTime(now, config);
-  const pastPartyTime = hour > partyHour || (hour === partyHour && minute >= partyMinute);
-
-  // Friday after party time, or Saturday before midnight (hour < 0 never true, kept for parity)
-  return (day === 5 && pastPartyTime) || (day === 6 && hour < 0);
+  // From party time until midnight
+  return isPartyDay(now) && now >= partyStart(now, config);
 }
 
-export function computeNextPartyTime(config, testMode = false) {
-  const now = new Date();
-  if (checkIsPartyTime(config, testMode)) return new Date(now);
+export function computeNextPartyTime(config, testMode = false, now = new Date()) {
+  if (checkIsPartyTime(config, testMode, now)) return new Date(now);
 
-  const day = now.getDay();
-  let daysUntilFriday = (5 - day + 7) % 7;
-  if (day === 6) daysUntilFriday = 6; // Saturday → next Friday in 6 days
-
-  const target = new Date(now);
-  target.setDate(target.getDate() + daysUntilFriday);
-  const { hour, minute } = getPartyTime(target, config);
-  target.setHours(hour, minute, 0, 0);
-  return target;
+  // Not party time yet today, so the first karretje day from today on (at most a week away)
+  const target = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  while (!isPartyDay(target)) target.setDate(target.getDate() + 1);
+  return partyStart(target, config);
 }
 
-export function computeTimeState(config, testMode = false) {
-  const party = checkIsPartyTime(config, testMode);
-  const nextPartyTime = computeNextPartyTime(config, testMode);
+export function computeTimeState(config, testMode = false, now = new Date()) {
+  const party = checkIsPartyTime(config, testMode, now);
+  const nextPartyTime = computeNextPartyTime(config, testMode, now);
 
   let remainingTime;
   if (party) {
     remainingTime = 'HET IS TIJD VOOR HET KARRETJE!';
   } else {
-    const ms = nextPartyTime - new Date();
+    const ms = nextPartyTime - now;
     const days = Math.floor(ms / (1000 * 60 * 60 * 24));
     const hours = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
     const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
@@ -67,6 +72,7 @@ export function computeTimeState(config, testMode = false) {
     message: party ? 'JA' : 'NEE',
     remainingTime,
     nextPartyTimeStr: nextTimeStr,
+    nextPartyDayStr: nextPartyTime.toLocaleDateString('nl-NL', { weekday: 'long' }),
   };
 }
 

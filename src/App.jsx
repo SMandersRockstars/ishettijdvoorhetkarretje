@@ -9,7 +9,7 @@ import { AnnoyingButton } from './components/AnnoyingButton';
 import { CatGif } from './components/CatGif';
 import { ThemeToggle } from './components/ThemeToggle';
 import { SidePanel, SidePanelProvider } from './components/SidePanel';
-import { Fish3D } from './components/Fish3D';
+import { Karretje3D } from './components/Karretje3D';
 import { ContentArea } from './components/ContentArea';
 import { CartMap } from './components/CartMap';
 import { FestiveIntro } from './components/FestiveIntro';
@@ -70,7 +70,7 @@ function AppContent() {
       <SidePanelProvider>
         <SidePanel />
         <div className="center">
-          <Fish3D />
+          <Karretje3D />
           <ContentArea />
           { showCartMap && <CartMap /> }
         </div>
